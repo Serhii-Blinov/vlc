@@ -24,6 +24,7 @@ libdvbpsi: libdvbpsi-$(DVBPSI_VERSION).tar.bz2 .sum-dvbpsi
 	$(APPLY) $(SRC)/dvbpsi/0002-dvbpsi_packet_push-check-adaptation-field-length.patch
 	$(APPLY) $(SRC)/dvbpsi/0003-dvbpsi_packet_push-check-section-pointers-field.patch
 	$(APPLY) $(SRC)/dvbpsi/0004-dvbpsi_packet_push-check-section-length.patch
+	$(APPLY) $(SRC)/dvbpsi/0005-dvbpsi_packet_push-reset-the-decoder-on-a-section-too-long.patch
 	$(MOVE)
 
 .dvbpsi: libdvbpsi

@@ -1,0 +1,25 @@
+From: Sergey Blinov
+Subject: [PATCH] dvbpsi_packet_push: reset the decoder on a section too long
+
+Returning on a section length over 4093 left the header half read: every
+later packet appended three more bytes to the section, past the end of
+its buffer (a heap overwrite; Guard Malloc stops in the memcpy).
+---
+--- a/src/dvbpsi.c
++++ b/src/dvbpsi.c
+@@ -395,7 +395,15 @@
+                 p_section->i_length = ((uint16_t)(p_section->p_data[1] & 0xf)) << 8
+                                        | p_section->p_data[2];
+                 if(p_section->i_length > 4093)
++                {
++                    /* Not a section: dropped, the decoder back to waiting for the next
++                     * one. Returning with the header half read appended three more bytes
++                     * per packet, past the end of the section's buffer. */
++                    dvbpsi_error(p_dvbpsi, "PSI decoder", "PSI section too long");
++                    dvbpsi_DeletePSISections(p_section);
++                    p_decoder->p_current_section = NULL;
+                     return false;
++                }
+                 p_decoder->i_need = p_section->i_length;
+                 /* Header is complete */
+                 p_decoder->b_complete_header = true;
