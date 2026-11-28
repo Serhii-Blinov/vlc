@@ -161,11 +161,15 @@ static int pcr_sync_SignalPCRLocked(vlc_pcr_sync_t *pcr_sync, vlc_tick_t pcr)
     struct es_data data;
     vlc_vector_foreach(data, &pcr_sync->es_data)
     {
+        /* One entry per ES id, deleted ones included and already passed: the entries are looked
+         * up by ES id, and skipping a deleted ES shifted every later one onto the wrong entry, past
+         * the end of the vector for the last. */
+        vlc_vector_push(&event->es_last_dts_entries,
+                        ((struct es_dts_entry){.dts = data.last_input_dts,
+                                               .discontinuity = data.discontinuity,
+                                               .passed = data.is_deleted}));
         if (!data.is_deleted)
         {
-            vlc_vector_push(&event->es_last_dts_entries,
-                            ((struct es_dts_entry){.dts = data.last_input_dts,
-                                                   .discontinuity = data.discontinuity}));
             if (data.last_input_dts != VLC_TICK_INVALID)
                 ++entries_left;
             data.discontinuity = VLC_TICK_INVALID;
@@ -262,10 +266,12 @@ vlc_pcr_sync_SignalFrameOutput(vlc_pcr_sync_t *pcr_sync, unsigned int id, const 
     pcr_event_t *pcr_event = (es->last_pcr_event == NULL)
                                  ? pcr_event_FirstEntry(&pcr_sync->pcr_events)
                                  : es->last_pcr_event;
+    /* An ES created after a PCR event has no entry in it and nothing to wait for there. Not kept
+     * in last_pcr_event: such an event goes once the older ESes have passed it. */
+    while (pcr_event != NULL && id >= pcr_event->es_last_dts_entries.size)
+        pcr_event = pcr_event_NextEntry(&pcr_sync->pcr_events, pcr_event);
     if (pcr_event == NULL)
         goto no_pcr;
-
-    assert(id < pcr_event->es_last_dts_entries.size);
 
     const vlc_tick_t pcr = pcr_event->pcr;
 
