@@ -718,7 +718,13 @@ mkdir -p "$VLC_CONTRIB_INSTALL_DIR"
 
 # Write config.mak with flags for the build and compiler overrides
 # Set flag to error on partial availability
-write_config_mak "-Werror=partial-availability"
+# A release build: the contribs' own asserts compiled out too (libdvbpsi, libzvbi, libvpx...), as
+# libvlc's are with --disable-debug; a failed one aborts the whole app.
+if [ "$VLC_DISABLE_DEBUG" -gt "0" ]; then
+    write_config_mak "-Werror=partial-availability -DNDEBUG"
+else
+    write_config_mak "-Werror=partial-availability"
+fi
 
 if [ "$VLC_USE_BITCODE" -gt "0" ]; then
     VLC_CONTRIB_OPTIONS+=( "--enable-bitcode" )
@@ -773,7 +779,13 @@ echo ""
 echo "Building VLC for $VLC_HOST_ARCH"
 
 # Set flags for VLC build
-set_host_envvars "-g"
+# NDEBUG for libvlc itself too in a release build: --disable-debug defines it in config.h, and a
+# module that includes <assert.h> before it (videotoolbox's pacer.c) kept its asserts.
+if [ "$VLC_DISABLE_DEBUG" -gt "0" ]; then
+    set_host_envvars "-g -DNDEBUG"
+else
+    set_host_envvars "-g"
+fi
 
 # Combine settings from config file
 VLC_CONFIG_OPTIONS=( "${VLC_CONFIG_OPTIONS_BASE[@]}" )
