@@ -486,7 +486,7 @@ static void ResetPosition( input_thread_t *p_input )
 
     /* Seek to start position */
     if( priv->i_start > 0 )
-        input_SetTime( p_input, 0, false );
+        input_SetTime( p_input, 0, var_GetBool( p_input, "input-fast-seek" ) );
     else
         input_SetPosition( p_input, 0.0f, false );
 }
@@ -930,7 +930,7 @@ static void SetStopStart( input_thread_t * p_input )
         msg_Dbg( p_input, "starting at time: %"PRId64"s",
                  SEC_FROM_VLC_TICK(priv->i_start) );
 
-        input_SetTime( p_input, 0, false );
+        input_SetTime( p_input, 0, var_GetBool( p_input, "input-fast-seek" ) );
     }
     if( priv->i_stop > 0 && priv->i_stop <= priv->i_start )
     {
