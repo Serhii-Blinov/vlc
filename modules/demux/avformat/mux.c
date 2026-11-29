@@ -295,6 +295,9 @@ static int AddStream( sout_mux_t *p_mux, sout_input_t *p_input )
                     (double)fmt->video.i_frame_rate/(double)fmt->video.i_frame_rate_base );
 
         codecpar->codec_type = AVMEDIA_TYPE_VIDEO;
+        /* The decoding order is FFmpeg's to work out from the presentation stamps (MuxBlock): up to
+         * this many pictures may come before one shown earlier. */
+        codecpar->video_delay = 4;
         codecpar->width = fmt->video.i_visible_width;
         codecpar->height = fmt->video.i_visible_height;
         av_reduce( &codecpar->sample_aspect_ratio.num,
@@ -402,7 +405,23 @@ static int MuxBlock( sout_mux_t *p_mux, sout_input_t *p_input )
     if( p_data->i_pts >= VLC_TICK_0 )
         pkt->pts = av_rescale_q( p_data->i_pts - VLC_TICK_0,
                                 VLC_TIME_BASE_Q, p_stream->time_base );
-    if( p_data->i_dts >= VLC_TICK_0 )
+
+    /* A picture's decoding stamp is FFmpeg's to work out from the presentation stamps, as it does for
+     * a packet with none (video_delay, AddStream). The ones VLC's packetizer rebuilds for an H.264 with
+     * pyramid B-frames (most WEB-DL films) at times repeat or go back, and FFmpeg's MPEG-TS muxer refuses
+     * such a picture: "could not write frame", a third of a film's pictures gone on a television. */
+    const bool b_video_pts = p_stream->codecpar->codec_type == AVMEDIA_TYPE_VIDEO
+                             && pkt->pts != AV_NOPTS_VALUE;
+    if( b_video_pts )
+    {
+        vlc_tick_t i_length = p_data->i_length;
+        const video_format_t *vfmt = &p_input->p_fmt->video;
+        if( i_length <= 0 && vfmt->i_frame_rate && vfmt->i_frame_rate_base )
+            i_length = vlc_tick_from_samples( vfmt->i_frame_rate_base, vfmt->i_frame_rate );
+        if( i_length > 0 )
+            pkt->duration = av_rescale_q( i_length, VLC_TIME_BASE_Q, p_stream->time_base );
+    }
+    else if( p_data->i_dts >= VLC_TICK_0 )
         pkt->dts = av_rescale_q( p_data->i_dts - VLC_TICK_0,
                                 VLC_TIME_BASE_Q, p_stream->time_base );
 
