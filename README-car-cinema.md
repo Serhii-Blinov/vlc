@@ -19,6 +19,16 @@ GNU Lesser General Public License 2.1 asks of a modified library.
      four `codec/videotoolbox` changes for in-band SPS/PPS changes and two `vout/vsbd` rotation-pool fixes
      (Felix Paul Kühne).
 
+**Branch `car-cinema`, after 1.0.9** — for Car Cinema's next release (tagged `car-cinema-<version>` when it
+ships), two more of ours on top:
+
+- `demux: mkv: guess a video track's frame duration when it has no DefaultDuration`;
+- `input_clock: a paced input's stream running ahead of the system clock is no clock gap below a minute`.
+
+Together they stop an MKV whose video track has no DefaultDuration from running ahead by minutes: every
+frame of a GOP got the key frame's decoding stamp, the stream's clock leapt by whole GOPs, and each leap
+was taken for a clock gap that dropped what was decoded.
+
 The library is built with VLCKit from <https://github.com/Serhii-Blinov/vlckit>, branch `car-cinema`
 (tag `car-cinema-1.0.9`): its `compileAndBuildVLCKit.sh` resets libVLC to `f7caf7922` and applies the
 patches in `libvlc/patches` — VideoLAN's, then ours (`9xxxx-*.patch`, the same changes as the commits
