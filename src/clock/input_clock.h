@@ -75,6 +75,13 @@ struct vlc_input_clock_cbs {
 input_clock_t *input_clock_New(struct vlc_logger *logger, float rate);
 
 /**
+ * This function sets how far the stream of an input that controls its pace
+ * may run ahead of the system clock before input_clock_Update() takes it for
+ * a discontinuity. Never less than the gap of an input that does not.
+ */
+void input_clock_SetPacedGap(input_clock_t *clock, vlc_tick_t gap);
+
+/**
  * This function attach a clock listener to the input clock
  *
  * It can be called only one time, with a valid clock, before the first update

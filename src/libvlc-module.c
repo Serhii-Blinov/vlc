@@ -593,6 +593,13 @@ static const char *const ppsz_mouse_pause_policy_descriptions[] =
     "This defines the maximum input delay jitter that the synchronization " \
     "algorithms should try to compensate (in milliseconds)." )
 
+#define CLOCK_PACED_GAP_TEXT N_("Clock gap of a paced input")
+#define CLOCK_PACED_GAP_LONGTEXT N_( \
+    "How far the stream of an input that sets its own pace may run ahead of " \
+    "the system clock before it is taken for a discontinuity (in " \
+    "milliseconds). A file whose timestamps move in steps wants a long one; " \
+    "a live stream over HTTP the default." )
+
 #define CLOCK_MASTER_TEXT N_("Clock master source")
 #define CLOCK_MASTER_LONGTEXT N_( "Select the clock master source:\n" \
     "auto: best clock source, input if the access can't be paced " \
@@ -2020,6 +2027,8 @@ vlc_module_begin ()
     add_integer( "clock-jitter", 5000, CLOCK_JITTER_TEXT,
               CLOCK_JITTER_LONGTEXT )
         change_safe()
+    add_integer( "clock-paced-gap", 300, CLOCK_PACED_GAP_TEXT,
+                 CLOCK_PACED_GAP_LONGTEXT )
     add_string( "clock-master", "auto",
                  CLOCK_MASTER_TEXT, CLOCK_MASTER_LONGTEXT )
         change_string_list( ppsz_clock_master_values, ppsz_clock_master_descriptions )

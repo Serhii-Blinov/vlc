@@ -1823,6 +1823,9 @@ static es_out_pgrm_t *EsOutProgramAdd(es_out_sys_t *p_sys, input_source_t *sourc
         return NULL;
     }
 
+    input_clock_SetPacedGap( p_pgrm->p_input_clock,
+        VLC_TICK_FROM_MS( var_InheritInteger( p_input, "clock-paced-gap" ) ) );
+
     if( EsOutIsPaused(p_sys) )
         input_clock_ChangePause( p_pgrm->p_input_clock, true, p_sys->i_pause_date );
     const vlc_tick_t pts_delay = p_sys->i_pts_delay + p_sys->i_pts_jitter
