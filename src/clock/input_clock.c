@@ -85,6 +85,13 @@
 
 #define CR_MAX_GAP CR_MEAN_PTS_GAP
 
+/* Where the input sets its own pace (a file, VOD over HTTP), the demuxer reads
+ * ahead of the system clock as fast as the decoders take its blocks, so stream
+ * time running ahead of system time is no discontinuity — a sparse track, a
+ * stream whose PCR moves by whole GOPs, or a burst after a stall gives exactly
+ * that. A jump only counts beyond a minute there, as in VLC 3. */
+#define CR_MAX_GAP_PACED VLC_TICK_FROM_SEC(60)
+
 /* Rate (in 1/256) at which we will read faster to try to increase our
  * internal buffer (if we control the pace of the source).
  */
@@ -229,6 +236,7 @@ vlc_tick_t input_clock_Update( input_clock_t *cl,
 {
     bool b_reset_reference = false;
     bool discontinuity = false;
+    const vlc_tick_t i_max_gap = b_can_pace_control ? CR_MAX_GAP_PACED : CR_MAX_GAP;
 
     b_can_pace_control |= b_buffering;
 
@@ -252,7 +260,7 @@ vlc_tick_t input_clock_Update( input_clock_t *cl,
         /* A discontinuity happen if stream timings increase much more than
          * system timings or if the stream is going backward.
          * Don't compare system timings if the origin has just been changed */
-        if ((!cl->b_origin_changed && diff > CR_MAX_GAP) || stream_diff < 0)
+        if ((!cl->b_origin_changed && diff > i_max_gap) || stream_diff < 0)
         {
             /* Stream discontinuity, for which we haven't received a
              * warning from the stream control facilities (dd-edited
