@@ -807,7 +807,12 @@ static void BlockDecode( demux_t *p_demux, KaxBlock *block, KaxSimpleBlock *simp
                             i_diff = -i_diff;
                         if( i_diff >= VLC_TICK_FROM_MS(4) && i_diff <= VLC_TICK_FROM_SEC(1) &&
                             ( track.i_guessed_duration == 0 || i_diff < track.i_guessed_duration ) )
+                        {
+                            if( track.i_guessed_duration == 0 )
+                                msg_Warn( p_demux, "video track has no DefaultDuration: "
+                                          "a frame's duration guessed from the timestamps" );
                             track.i_guessed_duration = i_diff;
+                        }
                     }
                     track.i_last_block_pts = i_pts;
                     i_step = track.i_guessed_duration;
