@@ -788,13 +788,37 @@ static void BlockDecode( demux_t *p_demux, KaxBlock *block, KaxSimpleBlock *simp
             else
             {
                 p_block->i_pts = i_pts;
+                /* Without a DefaultDuration, last_dts + 0 gave every P frame the
+                 * DTS of the GOP's first frame: the track's DTS, and the PCR with
+                 * it, stood for a whole GOP and then leapt by its length. Every
+                 * leap was a clock gap to the input clock (more than CR_MAX_GAP
+                 * ahead of the system clock while the demuxer read ahead), a new
+                 * clock context, and late pictures dropped: playback ran ahead
+                 * of itself, minutes in seconds. The step is guessed from the
+                 * timestamps instead: the shortest one between two blocks is a
+                 * frame, B frames or not. */
+                vlc_tick_t i_step = track.i_default_duration;
+                if( i_step == 0 && i_pts != VLC_TICK_INVALID )
+                {
+                    if( track.i_last_block_pts != VLC_TICK_INVALID )
+                    {
+                        vlc_tick_t i_diff = i_pts - track.i_last_block_pts;
+                        if( i_diff < 0 )
+                            i_diff = -i_diff;
+                        if( i_diff >= VLC_TICK_FROM_MS(4) && i_diff <= VLC_TICK_FROM_SEC(1) &&
+                            ( track.i_guessed_duration == 0 || i_diff < track.i_guessed_duration ) )
+                            track.i_guessed_duration = i_diff;
+                    }
+                    track.i_last_block_pts = i_pts;
+                    i_step = track.i_guessed_duration;
+                }
                 // condition when the DTS is correct (keyframe or B frame == NOT P frame)
                 if ( b_key_picture || b_discardable_picture )
                         p_block->i_dts = p_block->i_pts;
                 else if ( track.i_last_dts == VLC_TICK_INVALID )
                     p_block->i_dts = i_pts;
                 else
-                    p_block->i_dts = std::min( i_pts, track.i_last_dts + track.i_default_duration );
+                    p_block->i_dts = std::min( i_pts, track.i_last_dts + i_step );
             }
         }
 
@@ -937,6 +961,8 @@ mkv_track_t::mkv_track_t(enum es_format_category_e es_cat) :
   ,i_default_duration(0)
   ,f_timecodescale(1.0)
   ,i_last_dts(VLC_TICK_INVALID)
+  ,i_guessed_duration(0)
+  ,i_last_block_pts(VLC_TICK_INVALID)
   ,i_skip_until_fpos(std::numeric_limits<uint64_t>::max())
   ,f_fps(0)
   ,p_es(NULL)

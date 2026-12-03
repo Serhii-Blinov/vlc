@@ -212,6 +212,11 @@ class mkv_track_t
         vlc_tick_t   i_default_duration;
         float        f_timecodescale;
         vlc_tick_t   i_last_dts;
+        /* A video track with no DefaultDuration: its frame duration as the
+         * timestamps show it (the shortest step between two blocks), and the
+         * last block's timestamp to measure the next step from. */
+        vlc_tick_t   i_guessed_duration;
+        vlc_tick_t   i_last_block_pts;
         uint64_t     i_skip_until_fpos; /*< any block before this fpos should be ignored */
 
         /* video */

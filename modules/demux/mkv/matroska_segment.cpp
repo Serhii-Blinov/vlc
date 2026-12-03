@@ -791,6 +791,7 @@ bool matroska_segment_c::Seek( demux_t &demuxer, vlc_tick_t i_absolute_mk_date, 
         if( track.i_last_dts != VLC_TICK_INVALID )
             track.b_discontinuity = true;
         track.i_last_dts        = VLC_TICK_INVALID;
+        track.i_last_block_pts  = VLC_TICK_INVALID;
 
         bool selected;
         if (track.p_es == NULL)
