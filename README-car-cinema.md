@@ -20,12 +20,16 @@ GNU Lesser General Public License 2.1 asks of a modified library.
      (Felix Paul Kühne).
 
 **Branch `car-cinema`, after 1.0.9** — for Car Cinema's next release (tagged `car-cinema-<version>` when it
-ships), four more of ours on top:
+ships), six more of ours on top:
 
 - `demux: mkv: guess a video track's frame duration when it has no DefaultDuration`;
 - `input_clock: a paced input's stream running ahead of the system clock is no clock gap below a minute`.
 - `contrib: ffmpeg: update to 9.0.3` and `contrib: libxml2: update to 2.15.4` — their security fixes
   (FFmpeg's DXVA HEVC RExt patch, for Windows only, is applied there only: it does not apply to 9.0.3).
+- `contrib: freetype2: update to 2.15.0` — its security fixes, with its new HVF driver off (on iOS it
+  left symbols a static FreeType cannot give);
+- `demux: mkv: say when a video track's frame duration is guessed` — once a track, for Car Cinema's
+  support record.
 
 Together they stop an MKV whose video track has no DefaultDuration from running ahead by minutes: every
 frame of a GOP got the key frame's decoding stamp, the stream's clock leapt by whole GOPs, and each leap
