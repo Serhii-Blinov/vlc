@@ -1,6 +1,6 @@
 # freetype2
 
-FREETYPE2_VERSION := 2.14.3
+FREETYPE2_VERSION := 2.15.0
 FREETYPE2_URL := $(SF)/freetype/freetype2/$(FREETYPE2_VERSION)/freetype-$(FREETYPE2_VERSION).tar.xz
 
 PKGS += freetype2
@@ -28,7 +28,7 @@ freetype: freetype-$(FREETYPE2_VERSION).tar.xz .sum-freetype2
 DEPS_freetype2 = zlib $(DEPS_zlib)
 
 FREETYPE_CONF := -Dpng=disabled -Dbzip2=disabled -Dharfbuzz=disabled \
-                 -Dbrotli=disabled
+                 -Dbrotli=disabled -Dhvf=disabled
 
 .freetype2: freetype crossfile.meson
 ifndef AD_CLAUSES
