@@ -20,7 +20,7 @@ GNU Lesser General Public License 2.1 asks of a modified library.
      (Felix Paul Kühne).
 
 **Branch `car-cinema`, after 1.0.9** — for Car Cinema's next release (tagged `car-cinema-<version>` when it
-ships), six more of ours on top:
+ships), seven more of ours on top:
 
 - `demux: mkv: guess a video track's frame duration when it has no DefaultDuration`;
 - `input_clock: a paced input's stream running ahead of the system clock is no clock gap below a minute`.
@@ -30,6 +30,10 @@ ships), six more of ours on top:
   left symbols a static FreeType cannot give);
 - `demux: mkv: say when a video track's frame duration is guessed` — once a track, for Car Cinema's
   support record.
+- `input_clock: the gap of a paced input is the item's to ask for` — the minute above becomes an input
+  option, `clock-paced-gap` (milliseconds, 300 by default as for any input). libVLC takes every HTTP
+  source for a paced input, a live channel too, and one whose clock leapt a few seconds ahead stood for
+  the leap; Car Cinema asks for the minute for a film's file only.
 
 Together they stop an MKV whose video track has no DefaultDuration from running ahead by minutes: every
 frame of a GOP got the key frame's decoding stamp, the stream's clock leapt by whole GOPs, and each leap
